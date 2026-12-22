@@ -102,7 +102,15 @@ tfoot td,tfoot th{font-weight:700;border-bottom:0}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:500;z-index:50;box-shadow:var(--shadow);max-width:90vw}
 @media (max-width:600px){
   h1{font-size:20px}.tile b{font-size:22px}.nav .lab{min-width:110px}.card{padding:14px}
+  #app{padding-bottom:96px}
+  .tiles{grid-template-columns:1fr 1fr}
+  .tiles>.tile:last-child:nth-child(odd){grid-column:1/-1}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;border-radius:18px 18px 0 0;border-width:1px 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;overflow:visible;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .tabs button{flex-direction:column;gap:3px;padding:7px 2px;font-size:11px;white-space:normal;text-align:center;line-height:1.15;justify-content:center}
+  .tabs button svg{width:20px;height:20px}
 }
+#foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+#foot .btn{justify-content:center;text-align:center;flex:0 1 auto;font-size:13px}
 #login{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);padding:16px}
 #login .card{width:100%;max-width:380px;margin:0}
 #lf label{display:grid;gap:4px;font-size:13px;color:var(--muted);margin-bottom:12px}
@@ -287,7 +295,7 @@ const NEEDMES={resumen:1,ingresos:1,gastos:1};
 
 /* ── render ── */
 function render(){
-  $('#top').innerHTML=`<span class="mark">${ic('coin',22)}</span><div class="grow"><h1>Control personal</h1><div class="sub">${UI.cloud&&USER?'Sesión: '+esc(USER.email.replace('@mishoras.app','')):'Guardado solo en este navegador'}</div></div>${UI.tab==='resumen'?monthNav():''}<button class="btn sm ghost" data-act="exportar">Descargar copia</button><label class="btn sm ghost" style="cursor:pointer">Restaurar copia<input type="file" accept="application/json,.json" data-chg="importar" id="imp" hidden></label>${UI.cloud?'<button class="btn sm ghost" data-act="salir">Salir</button>':''}`;
+  $('#top').innerHTML=`<span class="mark">${ic('coin',22)}</span><div class="grow"><h1>Control personal</h1><div class="sub">${UI.cloud&&USER?'Sesión: '+esc(USER.email.replace('@mishoras.app','')):'Guardado solo en este navegador'}</div></div>${UI.tab==='resumen'?monthNav():''}${UI.cloud?'<button class="btn sm ghost" data-act="salir">Salir</button>':''}`;
   $('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button role="tab" aria-selected="${k===UI.tab}" data-act="tab" data-t="${k}">${ic(i,17)}${l}</button>`).join('');
   const v=$('#view'),a=document.activeElement;let keep=null;
   if(a&&v.contains(a)&&a.dataset.k)keep={k:a.dataset.k,ss:a.selectionStart,se:a.selectionEnd,v:a.value};
