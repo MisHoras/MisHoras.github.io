@@ -139,7 +139,7 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-x.getDay());x.setHours(0,0,0,0);return x};
+const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));x.setHours(0,0,0,0);return x};
 const ym=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
 const todayS=()=>ymd(new Date());
 const num=n=>Math.round((+n||0)*100)/100;
@@ -154,7 +154,7 @@ const race=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const mesLabel=m=>{const[y,mo]=m.split('-').map(Number);return `${MESES[mo-1]} ${y}`};
 const mesAdd=(m,n)=>{const[y,mo]=m.split('-').map(Number);return ym(new Date(y,mo-1+n,1))};
-const DN=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const DN=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
 const IC={
  home:'<path d="M3 11 12 3l9 8M5 10v10h14V10"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  up:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
@@ -195,8 +195,8 @@ function subscribeAll(){
 /* ── cálculos ── */
 const rate=r=>r.t??cfg().tarifa;
 const semSum=k=>{let h=0,p=0;for(let i=0;i<7;i++){const r=S.horas[ymd(addD(pd(k),i))];if(r){h+=r.h;p+=r.h*rate(r)}}return{h,p}};
-/* Semana domingo–sábado. Las horas se cuentan siempre; la plata solo cuando ya llegó el sábado (día de pago), en el mes de ese sábado. */
-const semanasMes=m=>{const [y,mo]=m.split('-').map(Number),tod=todayS(),out=[];for(let d=new Date(y,mo-1,1);d.getMonth()===mo-1;d=addD(d,1)){if(d.getDay()!==6)continue;const k=ymd(addD(d,-6));out.push({k,sat:ymd(d),paid:ymd(d)<=tod,...semSum(k)})}return out};
+/* Semana lunes–domingo. Las horas se cuentan siempre; la plata solo cuando ya llegó el sábado (día de pago), en el mes de ese sábado. */
+const semanasMes=m=>{const [y,mo]=m.split('-').map(Number),tod=todayS(),out=[];for(let d=new Date(y,mo-1,1);d.getMonth()===mo-1;d=addD(d,1)){if(d.getDay()!==6)continue;const k=ymd(addD(d,-5));out.push({k,sat:ymd(d),paid:ymd(d)<=tod,...semSum(k)})}return out};
 const horasMes=m=>semanasMes(m).reduce((a,w)=>({h:a.h+w.h,p:a.p+(w.paid?w.p:0)}),{h:0,p:0});
 const sumMes=(c,m)=>Object.values(S[c]).filter(r=>r.fecha.startsWith(m)).reduce((a,r)=>a+r.monto,0);
 function resumen(m){
@@ -248,7 +248,7 @@ function vHoras(){
   const C=cfg(),ws=pd(UI.week),days=[...Array(7)].map((_,i)=>addD(ws,i)),tod=todayS();
   let h=0,p=0;days.forEach(d=>{const r=S.horas[ymd(d)];if(r){h+=r.h;p+=r.h*rate(r)}});
   // semanas del mes
-  const weeks=semanasMes(UI.mes),mt=horasMes(UI.mes),wpaid=ymd(addD(ws,6))<=tod;
+  const weeks=semanasMes(UI.mes),mt=horasMes(UI.mes),wpaid=ymd(addD(ws,5))<=tod;
   return `<div class="card"><div class="row sp" style="margin-bottom:14px"><div class="nav"><button data-act="wprev" aria-label="Semana anterior">${ic('l',16)}</button><span class="lab" style="text-transform:none;min-width:190px">${esc(weekLabel(ws))}</span><button data-act="wnext" aria-label="Semana siguiente">${ic('r',16)}</button><button class="t" data-act="wtoday">Hoy</button></div>
    <label class="row muted" style="gap:6px">Monto por hora ₡ <input id="s-tarifa" data-k="s-tarifa" data-chg="tarifa" inputmode="numeric" value="${C.tarifa}" style="width:90px"></label></div>
    <div class="days">${days.map((d,i)=>{const f=ymd(d),r=S.horas[f];return `<div class="dc ${f===tod?'today':''}"><small>${DN[i]} ${d.getDate()}</small><input id="h-${f}" data-k="h-${f}" data-chg="hora" data-f="${f}" inputmode="decimal" placeholder="–" value="${r?esc(String(r.h).replace('.',',')):''}" aria-label="Horas del ${f}"></div>`}).join('')}</div>
